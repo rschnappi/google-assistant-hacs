@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Google Assistant (manuell)",
-        "description": "Verbindet Home Assistant mit deinem eigenen Projekt in der Google Home Developer Console – ohne YAML und ohne Abo. Fulfillment-URL in der Konsole: `https://<deine-domain>{endpoint}`.",
+        "description": "Verbindet Home Assistant mit deinem eigenen Projekt in der Google Home Developer Console – ohne YAML und ohne Abo. Fulfillment-URL in der Konsole: `https://DEINE-DOMAIN{endpoint}`.",
         "data": {
           "project_id": "Projekt-ID",
           "service_account_file": "Service-Account-Datei in /config",
