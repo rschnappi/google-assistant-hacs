@@ -16,16 +16,27 @@ from .const import CONF_SA_FILE, CONF_SA_JSON
 class ServiceAccountError(Exception):
     """Service-Account fehlt oder ist ungültig. ``key`` = Übersetzungsschlüssel."""
 
-    def __init__(self, key: str) -> None:
+    def __init__(self, key: str, detail: str = "") -> None:
         super().__init__(key)
         self.key = key
+        self.detail = detail
 
 
 def _parse(raw: str) -> dict[str, Any]:
+    # BOM, Leerzeichen und Text vor/nach dem Objekt (z. B. beim Hochladen
+    # am Handy oder Kopieren) tolerieren
+    raw = raw.lstrip("\ufeff").strip()
+    start, end = raw.find("{"), raw.rfind("}")
+    if start > 0 or (end != -1 and end < len(raw) - 1):
+        raw = raw[start : end + 1] if start != -1 and end > start else raw
     try:
         data = json.loads(raw)
     except ValueError as err:
-        raise ServiceAccountError("sa_invalid_json") from err
+        line = getattr(err, "lineno", "?")
+        col = getattr(err, "colno", "?")
+        raise ServiceAccountError(
+            "sa_invalid_json", f"Zeile {line}, Spalte {col}, {len(raw)} Zeichen"
+        ) from err
     if (
         not isinstance(data, dict)
         or not data.get("private_key")
@@ -43,7 +54,7 @@ def _read_file(config_dir: str, name: str) -> str:
         raise ServiceAccountError("sa_file_outside_config")
     if not path.is_file():
         raise ServiceAccountError("sa_file_not_found")
-    return path.read_text(encoding="utf-8")
+    return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
 async def async_load_service_account(

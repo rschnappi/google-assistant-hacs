@@ -32,7 +32,7 @@
     },
     "error": {
       "sa_required": "Either enter a file name in /config or paste the service account JSON.",
-      "sa_invalid_json": "The service account JSON is not valid JSON.",
+      "sa_invalid_json": "The service account JSON is not valid JSON ({detail}). Open the file and check that it starts with {{ and ends with }}.",
       "sa_missing_keys": "The service account is missing “private_key” or “client_email” – is this really a service account JSON key?",
       "sa_file_not_found": "The file was not found in /config.",
       "sa_file_outside_config": "The file must be inside /config.",

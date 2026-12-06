@@ -64,11 +64,13 @@ class GoogleAssistantUiConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> tuple[dict[str, Any] | None, dict[str, str]]:
         """Service-Account laden, Anmeldung testen, Entry-Daten bauen."""
         errors: dict[str, str] = {}
+        self._detail = ""
         try:
             sa = await async_load_service_account(self.hass, user_input)
             await async_test_homegraph_login(self.hass, sa)
         except ServiceAccountError as err:
             errors["base"] = err.key
+            self._detail = err.detail
             return None, errors
 
         project_id = (user_input.get(CONF_PROJECT_ID) or "").strip() or sa.get(
@@ -117,6 +119,7 @@ class GoogleAssistantUiConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders={
                 "endpoint": ga.GOOGLE_ASSISTANT_API_ENDPOINT,
+                "detail": getattr(self, "_detail", "") or "-",
             },
         )
 
@@ -138,6 +141,7 @@ class GoogleAssistantUiConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure",
             data_schema=_connection_schema(dict(entry.data)),
             errors=errors,
+            description_placeholders={"detail": getattr(self, "_detail", "") or "-"},
         )
 
     @staticmethod
