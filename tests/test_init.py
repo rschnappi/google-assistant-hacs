@@ -172,3 +172,27 @@ async def test_flow_bom_and_garbage(hass: HomeAssistant) -> None:
             result["flow_id"], {"service_account_file": "SA.json"}
         )
     assert result["type"] == "create_entry", result
+
+
+def test_strip_matter_ids() -> None:
+    from custom_components.google_assistant_ui import strip_matter_ids
+
+    res = {
+        "requestId": "1",
+        "payload": {
+            "devices": [
+                {
+                    "id": "light.a",
+                    "matterUniqueId": "x",
+                    "matterOriginalVendorId": "0x1",
+                    "matterOriginalProductId": "0x2",
+                    "name": {"name": "A"},
+                },
+                {"id": "light.b"},
+            ]
+        },
+    }
+    strip_matter_ids(res)
+    assert res["payload"]["devices"][0] == {"id": "light.a", "name": {"name": "A"}}
+    strip_matter_ids({"payload": {}})
+    strip_matter_ids(None)

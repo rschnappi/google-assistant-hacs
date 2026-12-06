@@ -30,9 +30,12 @@ from .const import (
     CONF_PROJECT_ID,
     CONF_REPORT_STATE,
     CONF_SECURE_DEVICES_PIN,
+    CONF_SEND_MATTER_IDS,
     DEFAULT_EXPOSED_DOMAINS,
     DEFAULT_REPORT_STATE,
+    DEFAULT_SEND_MATTER_IDS,
     DOMAIN,
+    MATTER_KEYS,
     SERVICE_REQUEST_SYNC,
 )
 from .service_account import ServiceAccountError, async_load_service_account
@@ -100,7 +103,22 @@ class GoogleAssistantUiView(HomeAssistantView):
         result = await async_handle_message(
             hass, google_config, user_id, user_id, message, ga.SOURCE_CLOUD
         )
+        if not getattr(google_config, "send_matter_ids", DEFAULT_SEND_MATTER_IDS):
+            strip_matter_ids(result)
         return self.json(result)
+
+
+def strip_matter_ids(result: Any) -> None:
+    """Matter-Kennungen aus einer SYNC-Antwort entfernen."""
+    if not isinstance(result, dict):
+        return
+    devices = (result.get("payload") or {}).get("devices")
+    if not isinstance(devices, list):
+        return
+    for device in devices:
+        if isinstance(device, dict):
+            for key in MATTER_KEYS:
+                device.pop(key, None)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -134,6 +152,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: GaUiConfigEntry) -> bool
         ) from err
 
     google_config = GoogleConfig(hass, build_google_config(entry, service_account))
+    google_config.send_matter_ids = entry.options.get(
+        CONF_SEND_MATTER_IDS, DEFAULT_SEND_MATTER_IDS
+    )
     await google_config.async_initialize()
 
     entry.runtime_data = google_config

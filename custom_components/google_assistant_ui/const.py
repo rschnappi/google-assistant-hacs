@@ -16,9 +16,14 @@ CONF_EXPOSED_DOMAINS = "exposed_domains"
 CONF_INCLUDE_ENTITIES = "include_entities"
 CONF_EXCLUDE_ENTITIES = "exclude_entities"
 CONF_SECURE_DEVICES_PIN = "secure_devices_pin"
+CONF_SEND_MATTER_IDS = "send_matter_ids"
 
 DEFAULT_SA_FILE = "SERVICE_ACCOUNT.json"
 DEFAULT_REPORT_STATE = True
+# Matter-Kennungen (matterUniqueId …) lassen Google den Sync verwerfen, wenn das
+# Zuhause dieselben Geräte schon per Matter kennt → standardmäßig weglassen
+DEFAULT_SEND_MATTER_IDS = False
+MATTER_KEYS = ("matterUniqueId", "matterOriginalVendorId", "matterOriginalProductId")
 
 # Bewusst konservativ: Schalter, Schlösser, Alarmanlagen & Co. werden
 # nur einzeln über „Zusätzlich freigeben“ an Google gegeben.

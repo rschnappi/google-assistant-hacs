@@ -58,14 +58,16 @@
           "include_entities": "Zusätzlich freigeben",
           "exclude_entities": "Nie freigeben",
           "report_state": "Zustände aktiv an Google melden",
-          "secure_devices_pin": "PIN für Schlösser, Alarm, Tore"
+          "secure_devices_pin": "PIN für Schlösser, Alarm, Tore",
+          "send_matter_ids": "Matter-Kennungen an Google senden"
         },
         "data_description": {
           "exposed_domains": "Vorsicht mit „Schalter“: damit kommen auch technische Schalter (z. B. Netzwerk- oder Steckdosen-Schalter kritischer Geräte) zu Google. Besser einzeln unter „Zusätzlich freigeben“ wählen.",
           "include_entities": "Einzelne Entitäten auch außerhalb der gewählten Bereiche – z. B. bestimmte Steckdosen.",
           "exclude_entities": "Diese Entitäten sieht Google nie, auch wenn ihr Bereich freigegeben ist.",
           "report_state": "Empfohlen: Google kennt dann immer den aktuellen Zustand und reagiert schneller.",
-          "secure_devices_pin": "Muss beim Öffnen/Entriegeln gesagt werden. Leer = Öffnen per Sprache nicht möglich."
+          "secure_devices_pin": "Muss beim Öffnen/Entriegeln gesagt werden. Leer = Öffnen per Sprache nicht möglich.",
+          "send_matter_ids": "Aus lassen, wenn das Google-Zuhause Geräte schon über Matter kennt (Nest Hub als Matter-Controller): sonst verwirft Google die ganze Geräteliste und die Verknüpfung scheitert mit „nicht erreichbar“."
         }
       }
     },
