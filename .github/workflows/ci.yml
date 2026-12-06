@@ -147,14 +147,19 @@ jobs:
         run: |
           if [ "${SKIP_DELIVER:-}" = "1" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           LAST=$(git tag -l 'v*' --sort=-v:refname | head -1)
-          LAST=${LAST:-v0.0.0}
-          LOG=$(git log --pretty='%s%n%b' "${LAST}..HEAD")
+          if [ -n "$LAST" ]; then
+            RANGE="${LAST}..HEAD"; DIFFBASE="$LAST"
+          else
+            # erstes Release: alle Commits, Vergleich gegen leeren Baum
+            LAST=v0.0.0; RANGE="HEAD"; DIFFBASE=$(git hash-object -t tree /dev/null)
+          fi
+          LOG=$(git log --pretty='%s%n%b' $RANGE)
           # nur überspringen, wenn ALLE Commits seit dem letzten Tag „[skip release]“ tragen
-          PENDING=$(for c in $(git rev-list "${LAST}..HEAD"); do git log -1 --format='%B' "$c" | grep -q '\[skip release\]' || echo "$c"; done)
+          PENDING=$(for c in $(git rev-list $RANGE); do git log -1 --format='%B' "$c" | grep -q '\[skip release\]' || echo "$c"; done)
           if [ -z "$PENDING" ]; then echo "Nur [skip release]-Commits seit ${LAST}"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ -z "$(git rev-list "${LAST}..HEAD")" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$(git rev-list $RANGE)" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           # nur Doku/Workflows geändert → mergen ja, Release nein
-          if [ -z "$(git diff --name-only "${LAST}..HEAD" -- custom_components hacs.json)" ]; then
+          if [ -z "$(git diff --name-only "$DIFFBASE" HEAD -- custom_components hacs.json)" ]; then
             echo "Keine Code-Änderung seit ${LAST} – kein Release"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
           BUMP="${{ inputs.bump || 'auto' }}"
@@ -172,6 +177,7 @@ jobs:
           echo "tag=v$MA.$MI.$PA" >> "$GITHUB_OUTPUT"
           echo "version=$MA.$MI.$PA" >> "$GITHUB_OUTPUT"
           echo "last=$LAST" >> "$GITHUB_OUTPUT"
+          echo "range=$([ "$RANGE" = HEAD ] && echo "v$MA.$MI.$PA" || echo "${LAST}..v$MA.$MI.$PA")" >> "$GITHUB_OUTPUT"
           echo "Neue Version: v$MA.$MI.$PA ($BUMP, vorher $LAST)"
 
       - name: Tag setzen
@@ -192,9 +198,11 @@ jobs:
         run: |
           {
             echo "## Änderungen"
-            git log --no-merges --pretty='- %s' "${{ steps.v.outputs.last }}..${{ steps.v.outputs.tag }}" | grep -viE '^- (release|merge) ' || true
-            echo
-            echo "**Vergleich:** https://github.com/${GITHUB_REPOSITORY}/compare/${{ steps.v.outputs.last }}...${{ steps.v.outputs.tag }}"
+            git log --no-merges --pretty='- %s' ${{ steps.v.outputs.range }} | grep -viE '^- (release|merge) ' || true
+            if [ "${{ steps.v.outputs.last }}" != "v0.0.0" ]; then
+              echo
+              echo "**Vergleich:** https://github.com/${GITHUB_REPOSITORY}/compare/${{ steps.v.outputs.last }}...${{ steps.v.outputs.tag }}"
+            fi
           } > notes.md
           gh release create "${{ steps.v.outputs.tag }}" google_assistant_ui.zip \
             --title "${{ steps.v.outputs.tag }}" --notes-file notes.md --verify-tag
