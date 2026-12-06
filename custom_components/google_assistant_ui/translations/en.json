@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Google Assistant (manual)",
+        "description": "Connects Home Assistant to your own Google Home Developer Console project – no YAML, no subscription. Fulfillment URL in the console: `https://<your-domain>{endpoint}`.",
+        "data": {
+          "project_id": "Project ID",
+          "service_account_file": "Service account file in /config",
+          "service_account_json": "… or paste service account JSON"
+        },
+        "data_description": {
+          "project_id": "From the Google Home Developer Console. Leave empty to take it from the service account.",
+          "service_account_file": "File name relative to /config, e.g. SERVICE_ACCOUNT.json. Read fresh on every start, never stored in Home Assistant.",
+          "service_account_json": "Only if no file is used. The key is then stored in Home Assistant's .storage."
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "A previously pasted JSON is not shown – paste it again if needed.",
+        "data": {
+          "project_id": "Project ID",
+          "service_account_file": "Service account file in /config",
+          "service_account_json": "… or paste service account JSON"
+        },
+        "data_description": {
+          "project_id": "From the Google Home Developer Console. Leave empty to take it from the service account.",
+          "service_account_file": "File name relative to /config, e.g. SERVICE_ACCOUNT.json. Read fresh on every start, never stored in Home Assistant.",
+          "service_account_json": "Only if no file is used. The key is then stored in Home Assistant's .storage."
+        }
+      }
+    },
+    "error": {
+      "sa_required": "Either enter a file name in /config or paste the service account JSON.",
+      "sa_invalid_json": "The service account JSON is not valid JSON.",
+      "sa_missing_keys": "The service account is missing “private_key” or “client_email” – is this really a service account JSON key?",
+      "sa_file_not_found": "The file was not found in /config.",
+      "sa_file_outside_config": "The file must be inside /config.",
+      "sa_invalid_key": "The private key in the service account is damaged.",
+      "auth_failed": "Google rejected the service account login (key revoked or project deleted?).",
+      "cannot_connect": "Cannot reach Google (accounts.google.com).",
+      "project_id_required": "Project ID missing and not contained in the service account."
+    },
+    "abort": {
+      "already_configured": "Google Assistant UI is already set up.",
+      "single_instance_allowed": "Google Assistant UI is already set up.",
+      "yaml_active": "A `google_assistant:` block is still active in configuration.yaml. Remove it and restart Home Assistant.",
+      "reconfigure_successful": "Connection updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What Google may control",
+        "description": "All entities of the selected domains are exposed, except config/diagnostic and hidden entities. You can additionally expose or block single entities. Names and rooms come from Home Assistant (aliases & areas). Saving syncs with Google automatically.",
+        "data": {
+          "exposed_domains": "Exposed domains",
+          "include_entities": "Also expose",
+          "exclude_entities": "Never expose",
+          "report_state": "Report state to Google",
+          "secure_devices_pin": "PIN for locks, alarms, gates"
+        },
+        "data_description": {
+          "exposed_domains": "Careful with “switch”: it also exposes technical switches. Prefer picking them individually under “Also expose”.",
+          "include_entities": "Single entities outside the selected domains – e.g. specific plugs.",
+          "exclude_entities": "Google never sees these, even if their domain is exposed.",
+          "report_state": "Recommended: Google always knows the current state and reacts faster.",
+          "secure_devices_pin": "Must be spoken to open/unlock. Empty = opening by voice not possible."
+        }
+      }
+    },
+    "error": {
+      "pin_digits": "The PIN may only contain digits.",
+      "include_exclude_overlap": "An entity can't be both exposed and blocked."
+    }
+  },
+  "selector": {
+    "domains": {
+      "options": {
+        "alarm_control_panel": "Alarm panels",
+        "binary_sensor": "Binary sensors (door, window, motion …)",
+        "button": "Buttons",
+        "camera": "Cameras",
+        "climate": "Climate / heating",
+        "cover": "Covers, blinds, gates",
+        "event": "Events (doorbell)",
+        "fan": "Fans",
+        "group": "Groups",
+        "humidifier": "Humidifiers / dehumidifiers",
+        "input_boolean": "Helper: toggles",
+        "input_button": "Helper: buttons",
+        "input_select": "Helper: dropdowns",
+        "lawn_mower": "Lawn mowers",
+        "light": "Lights",
+        "lock": "Locks",
+        "media_player": "Media players",
+        "scene": "Scenes",
+        "script": "Scripts",
+        "select": "Selects",
+        "sensor": "Sensors",
+        "switch": "Switches / plugs",
+        "vacuum": "Vacuums",
+        "valve": "Valves",
+        "water_heater": "Water heaters"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "sync_devices": {
+        "name": "Sync with Google"
+      }
+    }
+  },
+  "exceptions": {
+    "yaml_active": {
+      "message": "A `google_assistant:` block is still active in configuration.yaml – remove it and restart."
+    },
+    "sync_failed": {
+      "message": "Sync with Google failed (code {code}). Is the account linked in the Google Home app?"
+    },
+    "sa_required": {
+      "message": "Either enter a file name in /config or paste the service account JSON."
+    },
+    "sa_invalid_json": {
+      "message": "The service account JSON is not valid JSON."
+    },
+    "sa_missing_keys": {
+      "message": "The service account is missing “private_key” or “client_email” – is this really a service account JSON key?"
+    },
+    "sa_file_not_found": {
+      "message": "The file was not found in /config."
+    },
+    "sa_file_outside_config": {
+      "message": "The file must be inside /config."
+    },
+    "sa_invalid_key": {
+      "message": "The private key in the service account is damaged."
+    },
+    "auth_failed": {
+      "message": "Google rejected the service account login (key revoked or project deleted?)."
+    },
+    "cannot_connect": {
+      "message": "Cannot reach Google (accounts.google.com)."
+    },
+    "project_id_required": {
+      "message": "Project ID missing and not contained in the service account."
+    },
+    "not_linked": {
+      "message": "Not linked yet: add the project in the Google Home app first (Works with Google Home → [test] …)."
+    }
+  },
+  "services": {
+    "request_sync": {
+      "name": "Sync with Google",
+      "description": "Immediately reports exposed devices to Google (like “Hey Google, sync my devices”)."
+    }
+  }
+}

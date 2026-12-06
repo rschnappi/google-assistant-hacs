@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Google Assistant (manuell)",
+        "description": "Verbindet Home Assistant mit deinem eigenen Projekt in der Google Home Developer Console – ohne YAML und ohne Abo. Fulfillment-URL in der Konsole: `https://<deine-domain>{endpoint}`.",
+        "data": {
+          "project_id": "Projekt-ID",
+          "service_account_file": "Service-Account-Datei in /config",
+          "service_account_json": "… oder Service-Account-JSON einfügen"
+        },
+        "data_description": {
+          "project_id": "Aus der Google Home Developer Console. Leer lassen = aus dem Service-Account übernehmen.",
+          "service_account_file": "Dateiname relativ zu /config, z. B. SERVICE_ACCOUNT.json. Der Schlüssel wird bei jedem Start frisch gelesen und nicht in Home Assistant gespeichert.",
+          "service_account_json": "Nur wenn keine Datei verwendet wird. Der Schlüssel wird dann in den Home-Assistant-Daten (.storage) gespeichert."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "description": "Ein vorher eingefügtes JSON wird nicht angezeigt – bei Bedarf neu einfügen.",
+        "data": {
+          "project_id": "Projekt-ID",
+          "service_account_file": "Service-Account-Datei in /config",
+          "service_account_json": "… oder Service-Account-JSON einfügen"
+        },
+        "data_description": {
+          "project_id": "Aus der Google Home Developer Console. Leer lassen = aus dem Service-Account übernehmen.",
+          "service_account_file": "Dateiname relativ zu /config, z. B. SERVICE_ACCOUNT.json. Der Schlüssel wird bei jedem Start frisch gelesen und nicht in Home Assistant gespeichert.",
+          "service_account_json": "Nur wenn keine Datei verwendet wird. Der Schlüssel wird dann in den Home-Assistant-Daten (.storage) gespeichert."
+        }
+      }
+    },
+    "error": {
+      "sa_required": "Entweder einen Dateinamen in /config angeben oder das Service-Account-JSON einfügen.",
+      "sa_invalid_json": "Das Service-Account-JSON ist kein gültiges JSON.",
+      "sa_missing_keys": "Im Service-Account fehlen „private_key“ oder „client_email“ – ist das wirklich der JSON-Key eines Service-Accounts?",
+      "sa_file_not_found": "Die Datei wurde in /config nicht gefunden.",
+      "sa_file_outside_config": "Die Datei muss im Ordner /config liegen.",
+      "sa_invalid_key": "Der private Schlüssel im Service-Account ist beschädigt.",
+      "auth_failed": "Google hat die Anmeldung mit dem Service-Account abgelehnt (Schlüssel widerrufen oder Projekt gelöscht?).",
+      "cannot_connect": "Google (accounts.google.com) ist nicht erreichbar.",
+      "project_id_required": "Projekt-ID fehlt und steht auch nicht im Service-Account."
+    },
+    "abort": {
+      "already_configured": "Google Assistant UI ist bereits eingerichtet.",
+      "single_instance_allowed": "Google Assistant UI ist bereits eingerichtet.",
+      "yaml_active": "In configuration.yaml ist noch ein Block `google_assistant:` aktiv. Bitte entfernen und Home Assistant neu starten.",
+      "reconfigure_successful": "Verbindung aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Was Google steuern darf",
+        "description": "Freigegeben werden alle Entitäten der gewählten Bereiche, außer Konfigurations-/Diagnose- und ausgeblendeten Entitäten. Einzelne Entitäten kannst du zusätzlich freigeben oder sperren. Namen und Räume übernimmt Google aus Home Assistant (Aliase & Bereiche). Nach dem Speichern wird automatisch mit Google synchronisiert.",
+        "data": {
+          "exposed_domains": "Freigegebene Bereiche",
+          "include_entities": "Zusätzlich freigeben",
+          "exclude_entities": "Nie freigeben",
+          "report_state": "Zustände aktiv an Google melden",
+          "secure_devices_pin": "PIN für Schlösser, Alarm, Tore"
+        },
+        "data_description": {
+          "exposed_domains": "Vorsicht mit „Schalter“: damit kommen auch technische Schalter (z. B. Netzwerk- oder Steckdosen-Schalter kritischer Geräte) zu Google. Besser einzeln unter „Zusätzlich freigeben“ wählen.",
+          "include_entities": "Einzelne Entitäten auch außerhalb der gewählten Bereiche – z. B. bestimmte Steckdosen.",
+          "exclude_entities": "Diese Entitäten sieht Google nie, auch wenn ihr Bereich freigegeben ist.",
+          "report_state": "Empfohlen: Google kennt dann immer den aktuellen Zustand und reagiert schneller.",
+          "secure_devices_pin": "Muss beim Öffnen/Entriegeln gesagt werden. Leer = Öffnen per Sprache nicht möglich."
+        }
+      }
+    },
+    "error": {
+      "pin_digits": "Die PIN darf nur Ziffern enthalten.",
+      "include_exclude_overlap": "Eine Entität kann nicht gleichzeitig freigegeben und gesperrt sein."
+    }
+  },
+  "selector": {
+    "domains": {
+      "options": {
+        "alarm_control_panel": "Alarmanlagen",
+        "binary_sensor": "Binärsensoren (Tür, Fenster, Bewegung …)",
+        "button": "Tasten",
+        "camera": "Kameras",
+        "climate": "Klima / Heizung",
+        "cover": "Rollos, Tore, Abdeckungen",
+        "event": "Ereignisse (Türklingel)",
+        "fan": "Ventilatoren",
+        "group": "Gruppen",
+        "humidifier": "Luftbefeuchter / -entfeuchter",
+        "input_boolean": "Helfer: Schalter",
+        "input_button": "Helfer: Tasten",
+        "input_select": "Helfer: Auswahl",
+        "lawn_mower": "Rasenmäher",
+        "light": "Lichter",
+        "lock": "Schlösser",
+        "media_player": "Mediaplayer",
+        "scene": "Szenen",
+        "script": "Skripte",
+        "select": "Auswahlen",
+        "sensor": "Sensoren",
+        "switch": "Schalter / Steckdosen",
+        "vacuum": "Saugroboter",
+        "valve": "Ventile",
+        "water_heater": "Warmwasser"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "sync_devices": {
+        "name": "Mit Google synchronisieren"
+      }
+    }
+  },
+  "exceptions": {
+    "yaml_active": {
+      "message": "In configuration.yaml ist noch ein Block `google_assistant:` aktiv – bitte entfernen und neu starten."
+    },
+    "sync_failed": {
+      "message": "Synchronisierung mit Google fehlgeschlagen (Code {code}). Ist das Konto in der Google-Home-App verknüpft?"
+    },
+    "sa_required": {
+      "message": "Entweder einen Dateinamen in /config angeben oder das Service-Account-JSON einfügen."
+    },
+    "sa_invalid_json": {
+      "message": "Das Service-Account-JSON ist kein gültiges JSON."
+    },
+    "sa_missing_keys": {
+      "message": "Im Service-Account fehlen „private_key“ oder „client_email“ – ist das wirklich der JSON-Key eines Service-Accounts?"
+    },
+    "sa_file_not_found": {
+      "message": "Die Datei wurde in /config nicht gefunden."
+    },
+    "sa_file_outside_config": {
+      "message": "Die Datei muss im Ordner /config liegen."
+    },
+    "sa_invalid_key": {
+      "message": "Der private Schlüssel im Service-Account ist beschädigt."
+    },
+    "auth_failed": {
+      "message": "Google hat die Anmeldung mit dem Service-Account abgelehnt (Schlüssel widerrufen oder Projekt gelöscht?)."
+    },
+    "cannot_connect": {
+      "message": "Google (accounts.google.com) ist nicht erreichbar."
+    },
+    "project_id_required": {
+      "message": "Projekt-ID fehlt und steht auch nicht im Service-Account."
+    },
+    "not_linked": {
+      "message": "Noch nicht verknüpft: zuerst in der Google-Home-App das Projekt hinzufügen (Funktioniert mit Google Home → [test] …)."
+    }
+  },
+  "services": {
+    "request_sync": {
+      "name": "Mit Google synchronisieren",
+      "description": "Meldet die freigegebenen Geräte sofort an Google (wie „Hey Google, synchronisiere meine Geräte“)."
+    }
+  }
+}

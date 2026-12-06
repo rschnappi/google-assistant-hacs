@@ -1,0 +1,6 @@
+{
+  "name": "Google Assistant UI",
+  "homeassistant": "2025.12.0",
+  "zip_release": true,
+  "filename": "google_assistant_ui.zip"
+}

@@ -1,0 +1,24 @@
+{
+  "domain": "google_assistant_ui",
+  "name": "Google Assistant UI",
+  "after_dependencies": [
+    "camera",
+    "matter"
+  ],
+  "codeowners": [
+    "@rschnappi"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "google_assistant",
+    "http",
+    "webhook"
+  ],
+  "documentation": "https://github.com/rschnappi/google-assistant-hacs",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/rschnappi/google-assistant-hacs/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
