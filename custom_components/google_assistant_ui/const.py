@@ -17,6 +17,8 @@ CONF_INCLUDE_ENTITIES = "include_entities"
 CONF_EXCLUDE_ENTITIES = "exclude_entities"
 CONF_SECURE_DEVICES_PIN = "secure_devices_pin"
 CONF_SEND_MATTER_IDS = "send_matter_ids"
+CONF_APPLIANCES = "appliances"
+APPLIANCE_INTEGRATIONS = ("homeconnect_ws", "home_connect")
 
 DEFAULT_SA_FILE = "SERVICE_ACCOUNT.json"
 DEFAULT_REPORT_STATE = True
