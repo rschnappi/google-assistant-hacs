@@ -23,7 +23,11 @@ from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
-from .appliances import async_build_appliances, async_handle
+from .appliances import (
+    async_build_appliances,
+    async_handle,
+    async_setup_report_state,
+)
 from .const import (
     CONF_APPLIANCES,
     CONF_EXCLUDE_ENTITIES,
@@ -107,6 +111,8 @@ class GoogleAssistantUiView(HomeAssistantView):
             return await async_handle_message(
                 hass, google_config, user_id, user_id, msg, ga.SOURCE_CLOUD
             )
+
+        core.report_state = bool(google_config.should_report_state)
 
         device_ids = getattr(google_config, "appliance_ids", [])
         if device_ids:
@@ -193,6 +199,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: GaUiConfigEntry) -> bool
         google_config.async_update_report_state()
     elif google_config.should_report_state:
         google_config.async_enable_report_state()
+
+    if appliance_ids and google_config.should_report_state:
+        google_config.appliances = await async_build_appliances(hass, appliance_ids)
+        entry.async_on_unload(
+            async_setup_report_state(hass, google_config, appliance_ids)
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
