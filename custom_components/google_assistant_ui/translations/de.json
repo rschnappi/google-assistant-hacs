@@ -32,7 +32,7 @@
     },
     "error": {
       "sa_required": "Entweder einen Dateinamen in /config angeben oder das Service-Account-JSON einfügen.",
-      "sa_invalid_json": "Das Service-Account-JSON ist kein gültiges JSON.",
+      "sa_invalid_json": "Das Service-Account-JSON ist kein gültiges JSON ({detail}). Datei öffnen und prüfen, ob sie mit {{ beginnt und mit }} endet.",
       "sa_missing_keys": "Im Service-Account fehlen „private_key“ oder „client_email“ – ist das wirklich der JSON-Key eines Service-Accounts?",
       "sa_file_not_found": "Die Datei wurde in /config nicht gefunden.",
       "sa_file_outside_config": "Die Datei muss im Ordner /config liegen.",

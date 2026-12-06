@@ -152,3 +152,23 @@ async def test_setup_expose_and_sync(hass: HomeAssistant, hass_client) -> None:
         "/api/google_assistant", json={"requestId": "r3", "inputs": []}
     )
     assert resp.status == 503
+
+
+async def test_flow_bom_and_garbage(hass: HomeAssistant) -> None:
+    with open(f"{hass.config.config_dir}/SA.json", "w", encoding="utf-8-sig") as f:
+        f.write("\n  " + json.dumps(SA, indent=2) + "\n\n")
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    with (
+        patch(
+            "custom_components.google_assistant_ui.config_flow.async_test_homegraph_login"
+        ),
+        patch(
+            "custom_components.google_assistant_ui.async_setup_entry", return_value=True
+        ),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"service_account_file": "SA.json"}
+        )
+    assert result["type"] == "create_entry", result
