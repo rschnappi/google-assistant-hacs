@@ -22,6 +22,7 @@ Unter der Haube läuft der Code der eingebauten Integration `google_assistant`
 | Räume & Namen | kommen aus Home Assistant – Bereiche werden zu Google-Räumen, Aliase zu Alternativnamen |
 | PIN | optionale PIN für Schlösser, Alarmanlagen, Tore (Schließen geht ohne) |
 | Zustände | Report State: Google kennt immer den aktuellen Zustand |
+| Hausgeräte | Home-Connect-Geräte (Waschmaschine, Geschirrspüler, Backofen, Kaffeemaschine …) als **echte Google-Hausgeräte**: Ein/Aus, Start/Stopp/Pause, Programm wählen, Restzeit abfragen |
 | Sync | nach jeder Änderung der Freigaben automatisch; zusätzlich Knopf **„Mit Google synchronisieren“** und Dienst `google_assistant_ui.request_sync` |
 | Ändern | Projekt/Service-Account per *Neu konfigurieren*, Freigaben per *Konfigurieren* – ohne Neustart |
 
@@ -85,6 +86,7 @@ sonst kommt die Anmeldung nicht zur App zurück.
 | Option | Bedeutung |
 | --- | --- |
 | Freigegebene Bereiche | alle Entitäten dieser Arten; Standard: Lichter, Klima, Rollos, Ventilatoren, Saugroboter, Szenen, Skripte |
+| Hausgeräte (Home Connect) | Geräte aus `homeconnect_ws` oder `home_connect`; ihre Einzel-Entitäten werden dann nicht extra freigegeben |
 | Zusätzlich freigeben | einzelne Entitäten auch außerhalb der Bereiche (z. B. eine bestimmte Steckdose) |
 | Nie freigeben | sieht Google nie, auch wenn der Bereich freigegeben ist |
 | Zustände aktiv melden | empfohlen |
@@ -95,6 +97,16 @@ Speichern lädt die Integration neu und synchronisiert sofort mit Google.
 
 **Namen & Räume:** Google nimmt den Namen der Entität, ihre **Aliase** (Entität → Einstellungen →
 Sprachassistenten) und den **Bereich** als Raum. Alles direkt in Home Assistant pflegen.
+
+### Hausgeräte
+
+Ein gewähltes Hausgerät erscheint bei Google als Waschmaschine, Geschirrspüler, Backofen usw. –
+mit Ein/Aus, Start/Stopp/Pause, Programm (Namen aus der Home-Connect-Integration) und Restzeit.
+
+- „Hey Google, wie lange braucht der Geschirrspüler noch?“
+- „Hey Google, stell die Waschmaschine auf Baumwolle“
+- „Hey Google, starte den Geschirrspüler“ – nur mit aktivem **Fernstart** am Gerät
+- „Hey Google, pausiere die Waschmaschine“
 
 ### Weitere Personen im Haushalt
 

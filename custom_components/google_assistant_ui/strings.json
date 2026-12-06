@@ -59,7 +59,8 @@
           "exclude_entities": "Never expose",
           "report_state": "Report state to Google",
           "secure_devices_pin": "PIN for locks, alarms, gates",
-          "send_matter_ids": "Send Matter IDs to Google"
+          "send_matter_ids": "Send Matter IDs to Google",
+          "appliances": "Appliances (Home Connect)"
         },
         "data_description": {
           "exposed_domains": "Careful with “switch”: it also exposes technical switches. Prefer picking them individually under “Also expose”.",
@@ -67,7 +68,8 @@
           "exclude_entities": "Google never sees these, even if their domain is exposed.",
           "report_state": "Recommended: Google always knows the current state and reacts faster.",
           "secure_devices_pin": "Must be spoken to open/unlock. Empty = opening by voice not possible.",
-          "send_matter_ids": "Leave off if your Google home already knows devices via Matter (Nest Hub as Matter controller); otherwise Google rejects the whole device list and linking fails with “couldn't reach”."
+          "send_matter_ids": "Leave off if your Google home already knows devices via Matter (Nest Hub as Matter controller); otherwise Google rejects the whole device list and linking fails with “couldn't reach”.",
+          "appliances": "Each selected device appears in Google as a real appliance (washer, dishwasher, oven, coffee maker) with on/off, start/stop/pause, program and remaining time. Its individual entities are then not exposed separately."
         }
       }
     },

@@ -16,6 +16,8 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    APPLIANCE_INTEGRATIONS,
+    CONF_APPLIANCES,
     CONF_EXCLUDE_ENTITIES,
     CONF_EXPOSED_DOMAINS,
     CONF_INCLUDE_ENTITIES,
@@ -203,6 +205,18 @@ class GoogleAssistantUiOptionsFlow(OptionsFlow):
                 ): selector.EntitySelector(
                     selector.EntitySelectorConfig(
                         multiple=True, domain=SUPPORTED_DOMAINS
+                    )
+                ),
+                vol.Optional(
+                    CONF_APPLIANCES,
+                    default=opts.get(CONF_APPLIANCES, []),
+                ): selector.DeviceSelector(
+                    selector.DeviceSelectorConfig(
+                        multiple=True,
+                        filter=[
+                            selector.DeviceFilterSelectorConfig(integration=i)
+                            for i in APPLIANCE_INTEGRATIONS
+                        ],
                     )
                 ),
                 vol.Optional(

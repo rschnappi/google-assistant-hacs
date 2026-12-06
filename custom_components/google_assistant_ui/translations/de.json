@@ -59,7 +59,8 @@
           "exclude_entities": "Nie freigeben",
           "report_state": "Zustände aktiv an Google melden",
           "secure_devices_pin": "PIN für Schlösser, Alarm, Tore",
-          "send_matter_ids": "Matter-Kennungen an Google senden"
+          "send_matter_ids": "Matter-Kennungen an Google senden",
+          "appliances": "Hausgeräte (Home Connect)"
         },
         "data_description": {
           "exposed_domains": "Vorsicht mit „Schalter“: damit kommen auch technische Schalter (z. B. Netzwerk- oder Steckdosen-Schalter kritischer Geräte) zu Google. Besser einzeln unter „Zusätzlich freigeben“ wählen.",
@@ -67,7 +68,8 @@
           "exclude_entities": "Diese Entitäten sieht Google nie, auch wenn ihr Bereich freigegeben ist.",
           "report_state": "Empfohlen: Google kennt dann immer den aktuellen Zustand und reagiert schneller.",
           "secure_devices_pin": "Muss beim Öffnen/Entriegeln gesagt werden. Leer = Öffnen per Sprache nicht möglich.",
-          "send_matter_ids": "Aus lassen, wenn das Google-Zuhause Geräte schon über Matter kennt (Nest Hub als Matter-Controller): sonst verwirft Google die ganze Geräteliste und die Verknüpfung scheitert mit „nicht erreichbar“."
+          "send_matter_ids": "Aus lassen, wenn das Google-Zuhause Geräte schon über Matter kennt (Nest Hub als Matter-Controller): sonst verwirft Google die ganze Geräteliste und die Verknüpfung scheitert mit „nicht erreichbar“.",
+          "appliances": "Jedes gewählte Gerät erscheint bei Google als echtes Hausgerät (Waschmaschine, Geschirrspüler, Backofen, Kaffeemaschine) mit Ein/Aus, Start/Stopp/Pause, Programm und Restzeit. Seine Einzel-Entitäten werden dann nicht zusätzlich freigegeben."
         }
       }
     },

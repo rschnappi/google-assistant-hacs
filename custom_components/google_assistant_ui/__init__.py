@@ -20,10 +20,12 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
+from .appliances import async_build_appliances, async_handle
 from .const import (
+    CONF_APPLIANCES,
     CONF_EXCLUDE_ENTITIES,
     CONF_EXPOSED_DOMAINS,
     CONF_INCLUDE_ENTITIES,
@@ -100,9 +102,22 @@ class GoogleAssistantUiView(HomeAssistantView):
             )
         message: dict = await request.json()
         user_id = request["hass_user"].id
-        result = await async_handle_message(
-            hass, google_config, user_id, user_id, message, ga.SOURCE_CLOUD
-        )
+
+        async def core(msg: dict) -> dict:
+            return await async_handle_message(
+                hass, google_config, user_id, user_id, msg, ga.SOURCE_CLOUD
+            )
+
+        device_ids = getattr(google_config, "appliance_ids", [])
+        if device_ids:
+            intent = ((message.get("inputs") or [{}])[0] or {}).get("intent")
+            cache = getattr(google_config, "appliances", None)
+            if cache is None or intent == "action.devices.SYNC":
+                cache = await async_build_appliances(hass, device_ids)
+                google_config.appliances = cache
+            result = await async_handle(hass, cache, message, core)
+        else:
+            result = await core(message)
         if not getattr(google_config, "send_matter_ids", DEFAULT_SEND_MATTER_IDS):
             strip_matter_ids(result)
         return self.json(result)
@@ -151,7 +166,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: GaUiConfigEntry) -> bool
             translation_domain=DOMAIN, translation_key=err.key
         ) from err
 
-    google_config = GoogleConfig(hass, build_google_config(entry, service_account))
+    config = build_google_config(entry, service_account)
+    appliance_ids = list(entry.options.get(CONF_APPLIANCES, []))
+    if appliance_ids:
+        # Einzelteile der Hausgeräte nicht zusätzlich an Google geben
+        ent_reg = er.async_get(hass)
+        for device_id in appliance_ids:
+            for e in er.async_entries_for_device(ent_reg, device_id):
+                config[ga.CONF_ENTITY_CONFIG][e.entity_id] = {ga.CONF_EXPOSE: False}
+    google_config = GoogleConfig(hass, config)
+    google_config.appliance_ids = appliance_ids
+    google_config.appliances = None
     google_config.send_matter_ids = entry.options.get(
         CONF_SEND_MATTER_IDS, DEFAULT_SEND_MATTER_IDS
     )
