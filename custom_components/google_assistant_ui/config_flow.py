@@ -24,9 +24,11 @@ from .const import (
     CONF_SA_FILE,
     CONF_SA_JSON,
     CONF_SECURE_DEVICES_PIN,
+    CONF_SEND_MATTER_IDS,
     DEFAULT_EXPOSED_DOMAINS,
     DEFAULT_REPORT_STATE,
     DEFAULT_SA_FILE,
+    DEFAULT_SEND_MATTER_IDS,
     DOMAIN,
     SUPPORTED_DOMAINS,
     TITLE,
@@ -206,6 +208,10 @@ class GoogleAssistantUiOptionsFlow(OptionsFlow):
                 vol.Optional(
                     CONF_REPORT_STATE,
                     default=opts.get(CONF_REPORT_STATE, DEFAULT_REPORT_STATE),
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_SEND_MATTER_IDS,
+                    default=opts.get(CONF_SEND_MATTER_IDS, DEFAULT_SEND_MATTER_IDS),
                 ): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_SECURE_DEVICES_PIN,

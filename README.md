@@ -88,6 +88,7 @@ sonst kommt die Anmeldung nicht zur App zurück.
 | Zusätzlich freigeben | einzelne Entitäten auch außerhalb der Bereiche (z. B. eine bestimmte Steckdose) |
 | Nie freigeben | sieht Google nie, auch wenn der Bereich freigegeben ist |
 | Zustände aktiv melden | empfohlen |
+| Matter-Kennungen senden | standardmäßig **aus** – sonst verwirft Google die Geräteliste, wenn das Zuhause dieselben Geräte schon über Matter kennt |
 | PIN | für Öffnen/Entriegeln per Sprache; leer = nicht möglich |
 
 Speichern lädt die Integration neu und synchronisiert sofort mit Google.
@@ -106,6 +107,7 @@ Die Person verknüpft dann in ihrer eigenen Google-Home-App wie oben.
 | --- | --- |
 | „Noch nicht verknüpft“ beim Sync-Knopf | Konto in der Google-Home-App verknüpfen (siehe oben) |
 | Verknüpfen schlägt fehl | Endpunkt von außen erreichbar? Länder-/IP-Filter? Zertifikat gültig? |
+| „nicht erreichbar“, Google-Log zeigt `RPC_ERROR` beim SYNC | „Matter-Kennungen senden“ ausschalten (Standard) |
 | Gerät fehlt in Google | Bereich freigegeben? Entität ausgeblendet oder Diagnose? Dann „Zusätzlich freigeben“ |
 | `google_assistant:` in YAML | Block entfernen, neu starten |
 
