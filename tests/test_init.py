@@ -371,3 +371,23 @@ async def test_appliance(hass: HomeAssistant, hass_client) -> None:
     assert selects[0].data["option"] == "dishcare_dishwasher_program_kurz60"
     assert cmds[2]["status"] == "SUCCESS"
     assert presses[0].data["entity_id"] == "button.gs_stop"
+
+    # Report State: Zustandsänderung → Meldung an Google
+    from datetime import timedelta
+    from unittest.mock import AsyncMock
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    from custom_components.google_assistant_ui.appliances import (
+        async_setup_report_state,
+    )
+
+    cfg = entry.runtime_data
+    cfg.async_get_agent_users = lambda: {"agent": {}}
+    cfg.async_report_state_all = AsyncMock()
+    cancel = async_setup_report_state(hass, cfg, [dev.id])
+    hass.states.async_set("sensor.gs_state", "pause")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=3))
+    await hass.async_block_till_done()
+    msg = cfg.async_report_state_all.call_args[0][0]
+    assert msg["devices"]["states"][gid]["isPaused"] is True
+    cancel()

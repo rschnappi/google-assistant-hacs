@@ -85,6 +85,7 @@ class Appliance:
     member_entities: set[str] = field(default_factory=set)
     program_names: dict[str, str] = field(default_factory=dict)
     phase_names: dict[str, str] = field(default_factory=dict)
+    active_names: dict[str, str] = field(default_factory=dict)
 
     # ------------------------------------------------------------ Hilfen
     def _state(self, hass: HomeAssistant, role: str):
@@ -109,7 +110,7 @@ class Appliance:
         return [PREFIX_TRAITS + t for t in out]
 
     # ------------------------------------------------------------ SYNC
-    def sync(self, lang: str) -> dict[str, Any]:
+    def sync(self, lang: str, report_state: bool = False) -> dict[str, Any]:
         attrs: dict[str, Any] = {}
         if PREFIX_TRAITS + "StartStop" in self.traits():
             attrs["pausable"] = "pause" in self.entities
@@ -142,7 +143,7 @@ class Appliance:
             "type": PREFIX_TYPES + self.google_type,
             "traits": self.traits(),
             "name": {"name": self.name, "nicknames": self.nicknames},
-            "willReportState": False,
+            "willReportState": report_state,
             "attributes": attrs,
             "deviceInfo": {
                 k: v
@@ -181,8 +182,10 @@ class Appliance:
                 hass, "program"
             )
             phase = self._value(hass, "phase")
-            cycle = self.phase_names.get(phase or "") or self.program_names.get(
-                program or "", ""
+            cycle = (
+                self.phase_names.get(phase or "")
+                or self.active_names.get(program or "")
+                or self.program_names.get(program or "", "")
             )
             out["currentRunCycle"] = (
                 [{"currentCycle": cycle, "lang": lang}] if running and cycle else []
@@ -352,6 +355,19 @@ async def async_build_appliances(
                 if label and opt != "none":
                     phase_names[opt] = label
 
+        active_names: dict[str, str] = {}
+        if (act_id := entities.get("active_program")) and (
+            st := hass.states.get(act_id)
+        ):
+            entry = ent_reg.async_get(act_id)
+            tkey = entry.translation_key if entry else ""
+            for opt in st.attributes.get("options") or []:
+                active_names[opt] = (
+                    trans.get(f"component.{platform}.entity.sensor.{tkey}.state.{opt}")
+                    or program_names.get(opt)
+                    or _pretty(opt)
+                )
+
         google_id = f"{ID_PREFIX}{device_id}"
         out[google_id] = Appliance(
             device_id=device_id,
@@ -366,6 +382,7 @@ async def async_build_appliances(
             member_entities={e.entity_id for e in entries},
             program_names=program_names,
             phase_names=phase_names,
+            active_names=active_names,
         )
     return out
 
@@ -393,7 +410,9 @@ async def async_handle(
     if intent == "action.devices.SYNC":
         result = await core_handler(message)
         devices = (result.get("payload") or {}).setdefault("devices", [])
-        devices.extend(a.sync(lang) for a in appliances.values())
+        report = bool(getattr(core_handler, "report_state", False))
+        devices.extend(a.sync(lang, report) for a in appliances.values())
+        _LOGGER.debug("SYNC Hausgeräte: %s", [a.google_id for a in appliances.values()])
         return result
 
     payload = inputs[0].get("payload") or {}
@@ -410,6 +429,9 @@ async def async_handle(
         for d in own:
             result["payload"]["devices"][d["id"]] = appliances[d["id"]].query(
                 hass, lang
+            )
+            _LOGGER.debug(
+                "QUERY %s → %s", d["id"], result["payload"]["devices"][d["id"]]
             )
         return result
 
@@ -437,12 +459,19 @@ async def async_handle(
                         hass, ex.get("command", ""), ex.get("params") or {}
                     )
             except ApplianceError as err:
+                _LOGGER.info(
+                    "EXECUTE %s %s abgelehnt: %s",
+                    dev["id"],
+                    [e.get("command") for e in cmd.get("execution") or []],
+                    err.code,
+                )
                 result["payload"]["commands"].append(
                     {"ids": [dev["id"]], "status": "ERROR", "errorCode": err.code}
                 )
                 continue
             state = appliance.query(hass, lang)
             state.pop("status", None)
+            _LOGGER.debug("EXECUTE %s ok → %s", dev["id"], state)
             result["payload"]["commands"].append(
                 {"ids": [dev["id"]], "status": "SUCCESS", "states": state}
             )
@@ -454,3 +483,53 @@ def _sub_message(message: dict[str, Any], payload: dict[str, Any]) -> dict[str, 
     first = dict(inputs[0])
     first["payload"] = payload
     return {**message, "inputs": [first, *inputs[1:]]}
+
+
+def async_setup_report_state(hass: HomeAssistant, google_config, device_ids):
+    """Zustandsänderungen der Hausgeräte aktiv an Google melden."""
+    from homeassistant.helpers.event import (  # noqa: PLC0415
+        async_call_later,
+        async_track_state_change_event,
+    )
+
+    lang = (hass.config.language or "en").split("-")[0]
+    pending: dict[str, Any] = {"timer": None}
+
+    async def _report(_now=None) -> None:
+        pending["timer"] = None
+        cache = getattr(google_config, "appliances", None)
+        if cache is None:
+            cache = await async_build_appliances(hass, device_ids)
+            google_config.appliances = cache
+        states = {}
+        for gid, appliance in cache.items():
+            state = appliance.query(hass, lang)
+            state.pop("status", None)
+            states[gid] = state
+        if states and google_config.async_get_agent_users():
+            _LOGGER.debug("Report State Hausgeräte: %s", states)
+            await google_config.async_report_state_all({"devices": {"states": states}})
+
+    def _schedule(_event=None) -> None:
+        if pending["timer"] is None:
+            pending["timer"] = async_call_later(hass, 2, _report)
+
+    cache = getattr(google_config, "appliances", None) or {}
+    watched: set[str] = set()
+    for appliance in cache.values():
+        watched |= set(appliance.entities.values())
+    if not watched:
+        ent_reg = er.async_get(hass)
+        for device_id in device_ids:
+            watched |= {
+                e.entity_id for e in er.async_entries_for_device(ent_reg, device_id)
+            }
+    unsub = async_track_state_change_event(hass, list(watched), _schedule)
+    _schedule()
+
+    def _cancel() -> None:
+        unsub()
+        if pending["timer"]:
+            pending["timer"]()
+
+    return _cancel
